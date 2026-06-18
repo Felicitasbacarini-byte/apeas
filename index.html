@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX Sim Racing Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Victor+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --naranja: #E84D00;
+      --negro: #0A0A0A;
+      --gris-oscuro: #111111;
+      --gris-medio: #1A1A1A;
+      --gris-borde: #2C2C2C;
+      --blanco: #FFFFFF;
+      --blanco-60: rgba(255,255,255,0.6);
+      --blanco-30: rgba(255,255,255,0.3);
+      --font: 'Victor Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--negro);
+      color: var(--blanco);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── NAVBAR ───────────────────────── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      background: rgba(10,10,10,0.93);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--gris-borde);
+    }
+    .nav-logo {
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blanco-60);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--blanco); }
+    .nav-cta {
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--naranja);
+      color: var(--blanco);
+      padding: 10px 20px;
+      transition: opacity 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+
+    /* ── HERO ─────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 40px 72px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('hero-bg.png');
+      background-size: cover;
+      background-position: center 20%;
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,10,10,0.93) 0%, rgba(10,10,10,0.3) 55%, transparent 100%);
+    }
+    .hero-simracing {
+      position: absolute;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--blanco-30);
+      writing-mode: vertical-rl;
+      z-index: 1;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-h1 {
+      font-family: var(--font);
+      font-size: clamp(52px, 8vw, 108px);
+      font-weight: 700;
+      line-height: 0.93;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+    }
+    .hero-h1 .naranja { color: var(--naranja); }
+    .hero-sub {
+      max-width: 420px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--blanco-60);
+      line-height: 1.75;
+      margin-bottom: 32px;
+    }
+    .btn-naranja {
+      display: inline-block;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--naranja);
+      color: var(--blanco);
+      padding: 13px 26px;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-naranja:hover { opacity: 0.85; transform: translateY(-2px); }
+
+    /* ── SPONSORS ─────────────────────── */
+    .sponsors {
+      background: var(--blanco);
+      padding: 22px 40px;
+      display: flex;
+      align-items: center;
+      gap: 48px;
+    }
+    .sponsors-logos {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .sponsor-img {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+    }
+    /* Visa y Santander son blancos — se muestran con filtro para hacerlos visibles sobre blanco */
+    .sponsor-img.dark { filter: invert(1); }
+
+    /* ── FRANJA ───────────────────────── */
+    .franja {
+      width: 100%;
+      display: block;
+      line-height: 0;
+    }
+    .franja img { width: 100%; height: auto; }
+
+    /* ── SECCIÓN GENÉRICA ─────────────── */
+    .eyebrow {
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--blanco-30);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: var(--font);
+      font-size: clamp(30px, 3.8vw, 50px);
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      margin-bottom: 22px;
+    }
+    .body-text {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--blanco-60);
+      line-height: 1.8;
+    }
+
+    /* ── ABOUT ────────────────────────── */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--negro);
+      padding: 96px 40px;
+      gap: 64px;
+      align-items: center;
+    }
+    .about-text .body-text { margin-bottom: 48px; }
+    .stats {
+      display: flex;
+      gap: 40px;
+    }
+    .stat-num {
+      font-family: var(--font);
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--naranja);
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--blanco-30);
+      margin-top: 4px;
+    }
+    .about-img img {
+      width: 100%;
+      height: 460px;
+      object-fit: cover;
+    }
+
+    /* ── TRES PILARES ─────────────────── */
+    .pilares {
+      background: var(--gris-oscuro);
+      padding: 96px 40px;
+    }
+    .pilares-header { margin-bottom: 48px; }
+    .pilares-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .pilar {
+      background: var(--gris-medio);
+      padding: 44px 32px;
+      cursor: pointer;
+      opacity: 0.38;
+      border: 1px solid transparent;
+      position: relative;
+      transition: opacity 0.4s ease, transform 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+    }
+    .pilar::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--naranja);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .pilar.active {
+      opacity: 1;
+      background: #0F0F0F;
+      border-color: var(--gris-borde);
+      transform: scale(1.025);
+      z-index: 2;
+      box-shadow: 0 0 48px rgba(232,77,0,0.12);
+    }
+    .pilar.active::after { transform: scaleX(1); }
+    .pilar:hover:not(.active) { opacity: 0.62; }
+    .pilar-num {
+      font-family: var(--font);
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--gris-borde);
+      line-height: 1;
+      margin-bottom: 14px;
+      transition: color 0.4s;
+    }
+    .pilar.active .pilar-num { color: var(--naranja); }
+    .pilar-title {
+      font-family: var(--font);
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+    .pilar-body {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--blanco-60);
+      line-height: 1.75;
+    }
+
+    /* ── TECNOLOGÍA ───────────────────── */
+    .tecnologia {
+      background: var(--negro);
+      padding: 96px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .tech-list { display: flex; flex-direction: column; }
+    .tech-item {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--gris-borde);
+    }
+    .tech-item:first-child { border-top: 1px solid var(--gris-borde); }
+    .tech-ico {
+      flex-shrink: 0;
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+    }
+    .tech-item-title {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .tech-item-body {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--blanco-60);
+      line-height: 1.65;
+    }
+
+    /* ── PROGRAMAS ────────────────────── */
+    .programas {
+      background: var(--negro);
+      padding: 96px 40px;
+    }
+    .programas-header {
+      text-align: center;
+      margin-bottom: 60px;
+      padding: 32px;
+      background: var(--gris-oscuro);
+      border: 1px solid var(--gris-borde);
+    }
+    .programas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .programa {
+      background: var(--gris-medio);
+      padding: 44px 32px;
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.25,0.46,0.45,0.94),
+                  box-shadow 0.32s ease,
+                  border-color 0.32s ease;
+    }
+    .programa::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--naranja);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0.35s ease;
+    }
+    .programa:hover {
+      transform: scale(1.04) translateY(-4px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.55), 0 0 32px rgba(232,77,0,0.08);
+      border-color: var(--gris-borde);
+    }
+    .programa:hover::before { transform: scaleY(1); }
+    .prog-tag {
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--naranja);
+      margin-bottom: 14px;
+    }
+    .prog-nombre {
+      font-family: var(--font);
+      font-size: 36px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    .prog-desc {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--blanco-60);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+    .prog-meta {
+      border-top: 1px solid var(--gris-borde);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .prog-meta-row {
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--blanco-30);
+    }
+    .prog-meta-row span { color: var(--blanco-60); }
+    .prog-cta {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--naranja);
+      border-bottom: 1px solid var(--naranja);
+      padding-bottom: 2px;
+      transition: gap 0.2s;
+    }
+    .programa:hover .prog-cta { gap: 14px; }
+
+    /* ── CIRCUITOS ────────────────────── */
+    .circuitos {
+      background: var(--gris-oscuro);
+      padding: 96px 40px;
+    }
+    .circuitos-header { margin-bottom: 56px; }
+    .circ-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .circuito {
+      background: var(--gris-medio);
+      border: 1px solid var(--gris-borde);
+      padding: 36px 28px;
+      transition: border-color 0.3s;
+      cursor: pointer;
+    }
+    .circuito:hover,
+    .circuito.active { border-color: var(--naranja); }
+    .circ-num {
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blanco-30);
+      margin-bottom: 24px;
+    }
+
+    /* trazados: cada circuito tiene su imagen PNG recortada */
+    .circ-track-img {
+      width: 100%;
+      height: 130px;
+      object-fit: contain;
+      margin-bottom: 24px;
+      /* por defecto gris, el activo naranja */
+      filter: grayscale(1) brightness(0.45);
+      transition: filter 0.3s;
+    }
+    .circuito.active .circ-track-img,
+    .circuito:hover .circ-track-img {
+      filter: none;
+    }
+
+    .circ-nombre {
+      font-family: var(--font);
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .circ-pais {
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--naranja);
+      margin-bottom: 14px;
+    }
+    .circ-desc {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--blanco-60);
+      line-height: 1.7;
+    }
+    .circ-link {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blanco-30);
+      transition: color 0.2s, gap 0.2s;
+    }
+    .circuito.active .circ-link,
+    .circuito:hover .circ-link { color: var(--naranja); gap: 13px; }
+
+    /* flechas */
+    .circ-arrows {
+      display: flex;
+      gap: 8px;
+      margin-top: 36px;
+    }
+    .circ-arrow {
+      font-family: var(--font);
+      font-size: 18px;
+      color: var(--blanco-30);
+      background: var(--gris-medio);
+      border: 1px solid var(--gris-borde);
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .circ-arrow:hover { color: var(--naranja); border-color: var(--naranja); }
+
+    /* ── CTA FINAL ────────────────────── */
+    .cta-final {
+      background: var(--negro);
+      border-top: 1px solid var(--gris-borde);
+      padding: 100px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+    .cta-final .section-title { max-width: 480px; margin-bottom: 0; }
+
+    /* ── FOOTER ───────────────────────── */
+    .footer {
+      background: var(--gris-oscuro);
+      border-top: 1px solid var(--gris-borde);
+      padding: 64px 40px 36px;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+    .footer-logo {
+      font-family: var(--font);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .footer-tagline {
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--blanco-30);
+      line-height: 1.7;
+      max-width: 260px;
+    }
+    .footer-col-title {
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--blanco-30);
+      margin-bottom: 18px;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--blanco-60);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--naranja); }
+    .footer-bottom {
+      border-top: 1px solid var(--gris-borde);
+      padding-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-copy {
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--blanco-30);
+    }
+    .footer-social { display: flex; gap: 12px; }
+    .footer-social a {
+      width: 34px; height: 34px;
+      border: 1px solid var(--gris-borde);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: var(--blanco-30);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .footer-social a:hover { border-color: var(--naranja); color: var(--naranja); }
+
+    /* ── RESPONSIVE ───────────────────── */
+    @media (max-width: 768px) {
+      .nav { padding: 0 20px; }
+      .nav-links { display: none; }
+
+      .hero { padding: 0 20px 56px; }
+      .hero-simracing { display: none; }
+
+      .sponsors { padding: 16px 20px; gap: 16px; }
+      .sponsors-logos { gap: 24px; }
+      .sponsor-img { height: 28px; }
+
+      .about { grid-template-columns: 1fr; padding: 64px 20px; gap: 40px; }
+      .about-img img { height: 260px; }
+      .stats { gap: 24px; }
+
+      .pilares { padding: 64px 20px; }
+      .pilares-grid { grid-template-columns: 1fr; }
+      .pilar.active { transform: none; }
+
+      .tecnologia { grid-template-columns: 1fr; padding: 64px 20px; gap: 40px; }
+
+      .programas { padding: 64px 20px; }
+      .programas-grid { grid-template-columns: 1fr; }
+      .programa:hover { transform: none; box-shadow: none; }
+
+      .circuitos { padding: 64px 20px; }
+      .circ-track { grid-template-columns: 1fr; }
+
+      .cta-final { flex-direction: column; padding: 72px 20px; text-align: center; }
+
+      .footer { padding: 48px 20px 28px; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+    @media (max-width: 480px) {
+      .footer-top { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#" class="nav-logo">APEX</a>
+  <ul class="nav-links">
+    <li><a href="#programas">Cursos</a></li>
+    <li><a href="#pilares">Telemetría</a></li>
+    <li><a href="#circuitos">Simuladores</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Registrate</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <span class="hero-simracing">SIM RACING</span>
+  <div class="hero-content">
+    <h1 class="hero-h1"><span class="naranja">Entrena</span> como<br>un piloto real</h1>
+    <p class="hero-sub">La simulación ya no es un juego. Formamos pilotos virtuales mediante telemetría, análisis de datos y entrenamiento competitivo para llevar tu rendimiento al siguiente nivel.</p>
+    <a href="#programas" class="btn-naranja">Ver programas</a>
+  </div>
+</section>
+
+<!-- SPONSORS -->
+<div class="sponsors">
+  <div class="sponsors-logos">
+    <img class="sponsor-img dark" src="logo-visa.png" alt="Visa" />
+    <img class="sponsor-img" src="logo-heineken.png" alt="Heineken" />
+    <img class="sponsor-img dark" src="logo-santander.png" alt="Santander" />
+    <img class="sponsor-img" src="logo-shell.png" alt="Shell" />
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-text">
+    <p class="eyebrow">Sobre APEX</p>
+    <h2 class="section-title">De la pantalla<br>a la pista</h2>
+    <p class="body-text" style="margin-bottom:48px;">En 2026 la diferencia entre el automovilismo virtual y el real es cada vez más pequeña. Equipos profesionales utilizan simuladores para entrenar pilotos, desarrollar estrategias y analizar datos.<br><br>Apex nace para formar profesionales capaces de interpretar telemetría, optimizar cada vuelta y transformar información en rendimiento.</p>
+    <div class="stats">
+      <div>
+        <div class="stat-num">+120</div>
+        <div class="stat-lbl">Horas de<br>simulación</div>
+      </div>
+      <div>
+        <div class="stat-num">+3100</div>
+        <div class="stat-lbl">Alumnos<br>entrenados</div>
+      </div>
+      <div>
+        <div class="stat-num">+500</div>
+        <div class="stat-lbl">Programas<br>para todos</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-img">
+    <img src="apex-sala.png" alt="Sala de simuladores APEX" />
+  </div>
+</section>
+
+<!-- FRANJA -->
+<div class="franja"><img src="franja.png" alt="" /></div>
+
+<!-- TRES PILARES -->
+<section class="pilares" id="pilares">
+  <div class="pilares-header">
+    <p class="eyebrow">Formate</p>
+    <h2 class="section-title">Los tres pilares</h2>
+  </div>
+  <div class="pilares-grid">
+    <div class="pilar active" onclick="activarPilar(this)">
+      <div class="pilar-num">01.</div>
+      <h3 class="pilar-title">Iniciacion</h3>
+      <p class="pilar-body">Fundamentos de conduccion, configuracion del simulador, trazadas ideales y primeros analisis de rendimiento.</p>
+    </div>
+    <div class="pilar" onclick="activarPilar(this)">
+      <div class="pilar-num">02.</div>
+      <h3 class="pilar-title">Telemetria</h3>
+      <p class="pilar-body">Interpretacion de datos, comparacion de vueltas, frenadas, aceleracion y optimizacion del tiempo por sector.</p>
+    </div>
+    <div class="pilar" onclick="activarPilar(this)">
+      <div class="pilar-num">03.</div>
+      <h3 class="pilar-title">Competicion</h3>
+      <p class="pilar-body">Estrategia de carrera, gestion de neumaticos, adelantamientos, consistencia y preparacion para campeonatos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TECNOLOGÍA -->
+<section class="tecnologia" id="tecnologia">
+  <div>
+    <p class="eyebrow">Tecnologia</p>
+    <h2 class="section-title">Tecnologia<br>de elite</h2>
+    <p class="body-text">Contamos con simuladores de ultima generacion, equipamientos de alto rendimiento y software profesional para ofrecerte la experiencia mas realista y precisa.</p>
+  </div>
+  <div class="tech-list">
+    <!-- Los 3 íconos están en una sola imagen PNG en posición vertical.
+         Usamos object-position para mostrar cada tercio. -->
+    <div class="tech-item">
+      <div style="flex-shrink:0;width:64px;height:64px;overflow:hidden;position:relative;">
+        <img src="iconos-tech.png" alt="Simulador" style="position:absolute;top:0;left:0;width:100%;object-fit:cover;object-position:center 10%;" />
+      </div>
+      <div>
+        <div class="tech-item-title">Simuladores de alta fidelidad</div>
+        <p class="tech-item-body">Plataformas de movimiento profesional con feedback haptico de nivel competitivo.</p>
+      </div>
+    </div>
+    <div class="tech-item">
+      <div style="flex-shrink:0;width:64px;height:64px;overflow:hidden;position:relative;">
+        <img src="iconos-tech.png" alt="Hardware" style="position:absolute;top:-64px;left:0;width:100%;object-fit:cover;object-position:center 45%;" />
+      </div>
+      <div>
+        <div class="tech-item-title">Hardware de competicion</div>
+        <p class="tech-item-body">Volantes, pedales y asientos homologados usados por equipos reales de motorsport.</p>
+      </div>
+    </div>
+    <div class="tech-item">
+      <div style="flex-shrink:0;width:64px;height:64px;overflow:hidden;position:relative;">
+        <img src="iconos-tech.png" alt="Analisis" style="position:absolute;top:-128px;left:0;width:100%;object-fit:cover;object-position:center 80%;" />
+      </div>
+      <div>
+        <div class="tech-item-title">Analisis de datos profesional</div>
+        <p class="tech-item-body">Software de telemetria que los ingenieros de F1 usan para interpretar cada vuelta.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMAS -->
+<section class="programas" id="programas">
+  <div class="programas-header">
+    <p class="eyebrow">Programas de entrenamiento</p>
+    <h2 class="section-title">Elegí tu nivel</h2>
+  </div>
+  <div class="programas-grid">
+    <div class="programa">
+      <div class="prog-tag">Programa</div>
+      <div class="prog-nombre">Rookie</div>
+      <p class="prog-desc">Ideal para quienes quieren dar sus primeros pasos en la simulacion competitiva.</p>
+      <div class="prog-meta">
+        <div class="prog-meta-row">Duracion: <span>4 semanas</span></div>
+        <div class="prog-meta-row">Clases: <span>3 por semana</span></div>
+        <div class="prog-meta-row">Enfoque: <span>Conduccion y tecnica</span></div>
+      </div>
+      <a href="#" class="prog-cta">Ver mas →</a>
+    </div>
+    <div class="programa">
+      <div class="prog-tag">Programa</div>
+      <div class="prog-nombre">Performance</div>
+      <p class="prog-desc">Orientado al analisis de datos y mejora constante mediante telemetria avanzada.</p>
+      <div class="prog-meta">
+        <div class="prog-meta-row">Duracion: <span>6 semanas</span></div>
+        <div class="prog-meta-row">Clases: <span>5 por semana</span></div>
+        <div class="prog-meta-row">Enfoque: <span>Telemetria y optimizacion</span></div>
+      </div>
+      <a href="#" class="prog-cta">Ver mas →</a>
+    </div>
+    <div class="programa">
+      <div class="prog-tag">Programa</div>
+      <div class="prog-nombre">Advanced</div>
+      <p class="prog-desc">Preparacion avanzada para competencia al mas alto nivel de simulacion.</p>
+      <div class="prog-meta">
+        <div class="prog-meta-row">Duracion: <span>El semestre</span></div>
+        <div class="prog-meta-row">Clases: <span>Diarias + coaching</span></div>
+        <div class="prog-meta-row">Enfoque: <span>Competencia y estrategia</span></div>
+      </div>
+      <a href="#" class="prog-cta">Ver mas →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FRANJA 2 -->
+<div class="franja"><img src="franja.png" alt="" /></div>
+
+<!-- CIRCUITOS -->
+<section class="circuitos" id="circuitos">
+  <div class="circuitos-header">
+    <p class="eyebrow">Circuitos</p>
+    <h2 class="section-title">Entrana en los circuitos<br>mas importantes</h2>
+  </div>
+  <div class="circ-track">
+
+    <!-- LUSAIL -->
+    <div class="circuito active">
+      <div class="circ-num">01 / Circuito</div>
+      <img class="circ-track-img" src="circuitos-trazados.png"
+        style="object-position: 25% 20%;"
+        alt="Trazado Lusail" />
+      <div class="circ-nombre">Lusail</div>
+      <div class="circ-pais">Qatar</div>
+      <p class="circ-desc">Un circuito de alta velocidad donde la constancia en curvas rapidas y el frenado son fundamentales.</p>
+      <a href="#" class="circ-link">Ver mas →</a>
+    </div>
+
+    <!-- MELBOURNE -->
+    <div class="circuito">
+      <div class="circ-num">02 / Circuito</div>
+      <img class="circ-track-img" src="circuitos-trazados.png"
+        style="object-position: 25% 80%;"
+        alt="Trazado Melbourne" />
+      <div class="circ-nombre">Melbourne</div>
+      <div class="circ-pais">Australia</div>
+      <p class="circ-desc">Circuito tecnico y desafiante donde la precision y la constancia marcan la diferencia vuelta a vuelta.</p>
+      <a href="#" class="circ-link">Ver mas →</a>
+    </div>
+
+    <!-- SHANGHAI -->
+    <div class="circuito">
+      <div class="circ-num">03 / Circuito</div>
+      <img class="circ-track-img" src="circuitos-trazados.png"
+        style="object-position: 75% 80%;"
+        alt="Trazado Shangai" />
+      <div class="circ-nombre">Shangai</div>
+      <div class="circ-pais">China</div>
+      <p class="circ-desc">Condiciones donde el temple de la velocidad y el equilibrio en curvas marcan el rendimiento en pista.</p>
+      <a href="#" class="circ-link">Ver mas →</a>
+    </div>
+
+  </div>
+  <div class="circ-arrows">
+    <div class="circ-arrow">←</div>
+    <div class="circ-arrow">→</div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-final" id="cta">
+  <div>
+    <p class="eyebrow">Listo para dar el siguiente paso?</p>
+    <h2 class="section-title">Abri tu cuenta y<br>empeza a entrenar</h2>
+  </div>
+  <a href="#" class="btn-naranja" style="font-size:14px; padding:18px 40px;">Registrate ya</a>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">APEX</div>
+      <p class="footer-tagline">Abri una cuenta y accede a ella en cualquier momento y en cualquier lugar.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Personal</div>
+      <ul class="footer-links">
+        <li><a href="#">Descripcion</a></li>
+        <li><a href="#">Cuenta</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Tarifas</a></li>
+        <li><a href="#">Ayuda</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">General</div>
+      <ul class="footer-links">
+        <li><a href="#">Acerca de APEX</a></li>
+        <li><a href="#">Priorizacion</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Contacto</a></li>
+        <li><a href="#">Preguntas</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Legales</div>
+      <ul class="footer-links">
+        <li><a href="#">Terminos</a></li>
+        <li><a href="#">Condiciones</a></li>
+        <li><a href="#">Cookies</a></li>
+        <li><a href="#">Privacidad</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 Apex Sim Racing Academy. Todos los derechos reservados.</p>
+    <div class="footer-social">
+      <a href="#">X</a>
+      <a href="#">YT</a>
+      <a href="#">IG</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function activarPilar(el) {
+    document.querySelectorAll('.pilar').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
